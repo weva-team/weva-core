@@ -1,40 +1,40 @@
 const User = require('../models/User');
 
+// Strict allowlist of fields safe to expose on public profile endpoints
+const PUBLIC_USER_PROJECTION =
+    'fullName githubHandle avatarUrl primaryRole skillLevel techStack weeklyHours workStyle status currentTeam reputationScore metrics certification';
 
 const getUserProfile = async (req, res) => {
     try {
-        const {githubHandle} = req.params;
-        
-        const user = await User.findOne({githubHandle: githubHandle.toLowerCase() }).select('-__v')
+        const normalizedHandle = (req.params.githubHandle || '').trim().toLowerCase();
+
+        if (!normalizedHandle) {
+            return res.status(400).json({ message: 'Valid githubHandle is required' });
+        }
+
+        const user = await User.findOne({ githubHandle: normalizedHandle })
+            .select(PUBLIC_USER_PROJECTION)
+            .lean();
 
         if (!user) {
-            return res.status(404).json({message: 'User not found'});
-        } else {
-            res.status(200).json(user);
+            return res.status(404).json({ message: 'User not found' });
         }
+
+        return res.status(200).json(user);
     } catch (error) {
-        console.error('Error in controller:', error);
-        if (error.name === 'ValidationError') {
-            return res.status(400).json({message: error.message});
-        }
-        res.status(500).json({message: 'Internal Server Error'});
+        console.error('Error fetching user profile:', error);
+        return res.status(500).json({ message: 'Internal Server Error' });
     }
 };
 
 const updateUserProfile = async (req, res) => {
     try {
+        const normalizedHandle = (req.params.githubHandle || '').trim().toLowerCase();
+        if (!normalizedHandle) {
+            return res.status(400).json({ message: 'Valid githubHandle is required' });
+        }
 
-        const {githubHandle} = req.params;
-                const {
-            fullName,
-            avatarUrl,
-            primaryRole,
-            skillLevel,
-            techStack,
-            weeklyHours,
-            workStyle
-        } = req.body;
-
+        const { fullName, avatarUrl, primaryRole, skillLevel, techStack, weeklyHours, workStyle } = req.body || {};
         const allowedUpdates = {};
         if (fullName !== undefined) allowedUpdates.fullName = fullName;
         if (avatarUrl !== undefined) allowedUpdates.avatarUrl = avatarUrl;
@@ -44,14 +44,17 @@ const updateUserProfile = async (req, res) => {
         if (weeklyHours !== undefined) allowedUpdates.weeklyHours = weeklyHours;
         if (workStyle !== undefined) allowedUpdates.workStyle = workStyle;
 
+        if (Object.keys(allowedUpdates).length === 0) {
+            return res.status(400).json({ message: 'At least one update field is required' });
+        }
         const updateUser = await User.findOneAndUpdate(
-            { githubHandle: githubHandle.toLowerCase() },
-            allowedUpdates,
-            { new : true, runValidators: true }
-        ).select('-__v');
+            { githubHandle: normalizedHandle },
+            { $set: allowedUpdates },
+            { new: true, runValidators: true }
+        ).select(PUBLIC_USER_PROJECTION);
 
         if (!updateUser) {
-            return res.status(404).json({ message: "User not found"});
+            return res.status(404).json({ message: "User not found" });
         }
 
         res.status(200).json(updateUser);
@@ -60,11 +63,11 @@ const updateUserProfile = async (req, res) => {
     } catch (error) {
         console.error('Error updating user profile:', error);
 
-        if (error.name === 'ValidationError') {
-      return res.status(400).json({ message: error.message });
-    }
-    res.status(500).json({ message: 'Internal Server Error' });
-  
+        if (error.name === 'ValidationError' || error.name === 'CastError') {
+            return res.status(400).json({ message: error.message });
+        }
+        res.status(500).json({ message: 'Internal Server Error' });
+
     }
 };
 
