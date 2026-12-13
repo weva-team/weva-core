@@ -64,39 +64,39 @@ const createTeam = async (req, res) => {
       allowDuplicateRoles = false,
     } = req.body;
 
-    const formatedInitialMembers = initialMembers.map((member) =>({
-        user: member.user,
-        roleInTeam: member.roleInTeam,
-        isAdmin: false,
+    const formatedInitialMembers = initialMembers.map((member) => ({
+      user: member.user,
+      roleInTeam: member.roleInTeam,
+      isAdmin: false,
     }));
 
     const allMembers = [
-        {
-            user: creatorId,
-            roleInTeam: creatorRole || 'Team Lead',
-            isAdmin: true,
-        },
-        ...formatedInitialMembers, 
+      {
+        user: creatorId,
+        roleInTeam: creatorRole || 'Team Lead',
+        isAdmin: true,
+      },
+      ...formatedInitialMembers,
     ];
 
     const validationError = await validateTeamMembers(allMembers, allowDuplicateRoles);
     if (validationError) {
-        return res.status(validationError.status).json(validationError);
+      return res.status(validationError.status).json(validationError);
     }
 
     const newTeam = await Team.create({
-        name,
-        description,
-        techStack,
-        github,
-        allowDuplicateRoles,
-        members: allMembers,
+      name,
+      description,
+      techStack,
+      github,
+      allowDuplicateRoles,
+      members: allMembers,
     });
 
-    const allUserIds = allMembers.map((m)=> m.user);
+    const allUserIds = allMembers.map((m) => m.user);
 
     await User.updateMany(
-        {_id: {$in: allUserIds}}, {$set:{ status: 'in_team', currentTeam: newTeam._id}}
+      { _id: { $in: allUserIds } }, { $set: { status: 'in_team', currentTeam: newTeam._id } }
     );
     return res.status(201).json(newTeam)
   } catch (error) {
@@ -117,8 +117,8 @@ const getAllTeams = async (req, res) => {
   try {
     const { status, tech } = req.query;
     const filter = {};
-    
-    filter.status = status || "recruiting" ; 
+
+    filter.status = status || "recruiting";
     if (tech) {
       filter.techStack = tech.trim().toLowerCase()
     }
@@ -128,12 +128,36 @@ const getAllTeams = async (req, res) => {
         'fullName githubHandle avatarUrl primaryRole reputationScore certification.isCertified',
       )
       .select('-__v')
-      .sort({createdAt: -1})
+      .sort({ createdAt: -1 })
       .lean();
     res.status(200).json(teams)
   } catch (error) {
     console.error('Error fetching teams:', error);
     res.status(500).json({ message: 'Internal Server Error' });
+  }
+};
+
+// @desc    Get single team details by ID
+// @route   GET /api/teams/:teamId
+const getTeamById = async (req, res) => {
+  try {
+    const { teamId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(teamId)) {
+      return res.status(400).json({ message: 'Invalid team ID' });
+    }
+    const team = await Team.findById(teamId)
+      .populate('members.user',
+        'fullName githubHandle avatarUrl primaryRole skillLevel reputationScore certification.isCertified')
+      .select('-__v -githubConfig.installationId')
+      .lean();
+
+    if (!team) {
+      return res.status(404).json({ message: 'Team not found' });
+    };
+    res.status(200).json(team);
+
+  } catch (error) {
+    return res.status(500).json({ message: "Internal Server Error", error });
   }
 };
 
@@ -148,24 +172,24 @@ const joinTeam = async (req, res) => {
       return res.status(400).json({ message: 'Invalid team ID' });
     }
     if (!mongoose.Types.ObjectId.isValid(userId)) {
-        return res.status(400).json({message: 'User not found'});
+      return res.status(400).json({ message: 'User not found' });
     };
 
     const team = await Team.findById(teamId);
     if (!team) {
-        return res.status(404).json({ message: 'Team not found' });
+      return res.status(404).json({ message: 'Team not found' });
     };
 
     if (team.status !== 'recruiting') {
-        return res.status(400).json({ message: 'The team is not recruiting' });
+      return res.status(400).json({ message: 'The team is not recruiting' });
     };
     if (!roleInTeam || typeof roleInTeam !== 'string' || !roleInTeam.trim()) {
       return res.status(400).json({ message: 'roleInTeam is required' });
     }
-    const proposedMembers = [...team.members, {user: userId, roleInTeam, isAdmin: false}];
+    const proposedMembers = [...team.members, { user: userId, roleInTeam, isAdmin: false }];
 
     const validationError = await validateTeamMembers(
-      proposedMembers, 
+      proposedMembers,
       team.allowDuplicateRoles,
       team._id
     );
@@ -173,10 +197,10 @@ const joinTeam = async (req, res) => {
     if (validationError) {
       return res.status(validationError.status).json(validationError);
     }
-    team.members.push({user: userId, roleInTeam, isAdmin: false});
+    team.members.push({ user: userId, roleInTeam, isAdmin: false });
     await team.save();
 
-    await User.findByIdAndUpdate(userId, {status: 'in_team', currentTeam: team._id});
+    await User.findByIdAndUpdate(userId, { status: 'in_team', currentTeam: team._id });
     res.status(200).json(team);
   } catch (error) {
     console.error('Error joining team:', error);
@@ -196,9 +220,9 @@ const updateTeamSettings = async (req, res) => {
 
     const team = await Team.findById(teamId);
     if (!team) {
-       return res.status(404).json({message: 'team not found'});
+      return res.status(404).json({ message: 'team not found' });
     }
-    
+
     const isAdmin = team.members.some(
       (m) => m.user.toString() === userId && m.isAdmin === true
     )
@@ -230,6 +254,7 @@ const updateTeamSettings = async (req, res) => {
 module.exports = {
   createTeam,
   getAllTeams,
+  getTeamById,
   joinTeam,
   updateTeamSettings,
 };
