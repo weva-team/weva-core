@@ -157,7 +157,8 @@ const getTeamById = async (req, res) => {
     res.status(200).json(team);
 
   } catch (error) {
-    return res.status(500).json({ message: "Internal Server Error", error });
+    console.error('Error fetching team', error);
+    return res.status(500).json({ message: "Internal Server Error" });
   }
 };
 
