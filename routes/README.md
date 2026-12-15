@@ -2,11 +2,11 @@
 
 **Current Version:** `v0.2.0-alpha (MVP)`
 
-This directory defines the Express routers that expose the weva REST API and bind URL paths and HTTP methods to controller handlers.
+This directory defines the Express routers that expose the Weva REST API and bind URL paths and HTTP methods to controller handlers.
 
 ## Role in Open Core Architecture
 
-In the weva **Open Core** model, `routes/` represents the public HTTP contract mounted in `server.js`. Keeping routing separate from controller logic makes the public API surface easy to audit and extend.
+In the Weva **Open Core** model, `routes/` represents the public HTTP contract mounted in `server.js`. Keeping routing separate from controller logic makes the public API surface easy to audit and extend.
 
 - **Public layer (`routes/`):** REST endpoint definitions, path parameters, and middleware attachment points.
 - **Protected layer (internal services):** Internal-only endpoints for reputation computation, escrow processing, and private webhook ingestion are hosted in separate internal services rather than exposed through these public routers.
@@ -14,7 +14,7 @@ In the weva **Open Core** model, `routes/` represents the public HTTP contract m
 ## Modules in This Directory
 
 - `userRoutes.js` — Mounted at `/api/users` in `server.js`. Maps developer profile routes to `controllers/userController.js`.
-- `teamRoutes.js` — Mounted at `/api/teams` in `server.js`. Maps team discovery, creation, membership, and settings routes to `controllers/teamController.js`.
+- `teamRoutes.js` — Mounted at `/api/teams` in `server.js`. Maps team discovery, details, creation, membership, and settings routes to `controllers/teamController.js`.
 
 ## Endpoint Reference
 
@@ -31,13 +31,14 @@ In the weva **Open Core** model, `routes/` represents the public HTTP contract m
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/teams` | `getAllTeams` | List teams (supports `status` and `tech` query parameters). |
 | `POST` | `/api/teams` | `createTeam` | Create a new team with creator and optional initial members. |
+| `GET` | `/api/teams/:teamId` | `getTeamById` | Fetch single-team details with populated member summaries. |
 | `POST` | `/api/teams/:teamId/join` | `joinTeam` | Add an eligible user to a recruiting team. |
 | `PATCH` | `/api/teams/:teamId/settings` | `updateTeamSettings` | Update team settings (team admins only). |
 
 ## Development Roadmap and Progress
 
-- [x] User profile routes (`/api/users`).
-- [x] Team discovery, creation, join, and settings routes (`/api/teams`).
-- [ ] Route-level authentication and authorization middleware on mutating endpoints (In Progress).
-- [ ] Expanded endpoints for user onboarding, single-team details (`GET /api/teams/:teamId`), and leaving or archiving teams (Planned).
-- [ ] Health-check endpoint and request validation/rate-limiting middleware (Planned).
+- [x] User profile routes (`/api/users/:githubHandle`).
+- [x] Team discovery, single-team lookup, creation, join, and settings routes (`/api/teams`).
+- [ ] **Stage 1:** Add `GET /api/users` (for Dev User Switcher with strict field projection) and enable `GET /` health-check in `server.js`.
+- [ ] **Stage 4:** Add `POST /api/teams/:teamId/leave` to complete the core team lifecycle.
+- [ ] **Stage 5:** Attach route-level authentication and authorization middleware on mutating endpoints, plus onboarding routes.

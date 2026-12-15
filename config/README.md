@@ -6,7 +6,7 @@ This directory isolates infrastructure setup, environment loading, and external 
 
 ## Role in Open Core Architecture
 
-In the weva **Open Core** model, `config/` is part of the public backend foundation. Its responsibility is to bootstrap the server cleanly and establish reliable connections to infrastructure dependencies such as MongoDB.
+In the Weva **Open Core** model, `config/` is part of the public backend foundation. Its responsibility is to bootstrap the server cleanly and establish reliable connections to infrastructure dependencies such as MongoDB.
 
 - **Public layer (`config/`):** Connection helpers, fail-fast startup behavior, and safe configuration patterns.
 - **Protected layer (outside version control / internal services):** Production credentials, OAuth client secrets, webhook signing secrets, and internal service keys are never committed here; local values live in `.env` (gitignored) and production values are injected via environment configuration.
@@ -20,6 +20,7 @@ In the weva **Open Core** model, `config/` is part of the public backend foundat
 Create a `.env` file in the project root (see `.env.example`) with the following variables:
 
 ```env
+NODE_ENV=development
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/weva
 ```
@@ -29,5 +30,5 @@ MONGO_URI=mongodb://127.0.0.1:27017/weva
 - [x] MongoDB connection module (`db.js`) using Mongoose.
 - [x] Environment variable loading with `dotenv` and `.env.example` template.
 - [x] Fail-fast startup handling (`process.exit(1)`) on database connection failure.
-- [ ] Centralized application and HTTP request logging (In Progress / Planned).
-- [ ] Environment-aware CORS whitelist and rate-limiting configuration (Planned).
+- [ ] **Stage 1:** Use `NODE_ENV` guardrails for any development-only utilities or seeding scripts.
+- [ ] **Stage 5+:** Environment-aware CORS whitelist, centralized HTTP logging, and rate-limiting configuration.

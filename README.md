@@ -1,12 +1,14 @@
-# weva | Core API
+# Weva | Core API
+
+> *We are the people, We are the value.*
 
 **Current Version:** `v0.2.0-alpha (MVP)`
 
-Welcome to the **weva Core API** repository (`weva-core-mvp`). This is the public Node.js, Express, and MongoDB backend powering the weva platform, which connects developers into small, balanced teams to build open-source software products and establish verifiable proof of work.
+Welcome to the **Weva Core API** repository (`weva-core-mvp`). This is the public Node.js, Express, and MongoDB backend powering the Weva platform, which connects developers into small, balanced teams to build open-source software products and establish verifiable proof of work.
 
 ## Architecture and Open Core Model
 
-weva follows an **Open Core** architecture. This repository contains the transparent, open-source backend layer that contributors and integrators can inspect, run locally, and extend:
+Weva follows an **Open Core** architecture. This repository contains the transparent, open-source backend layer that contributors and integrators can inspect, run locally, and extend:
 
 - [`config/`](config/README.md) — Environment loading and MongoDB connection bootstrap.
 - [`models/`](models/README.md) — Mongoose schemas (`User`, `Team`, `ScoreEvent`) defining the platform data contract.
@@ -14,25 +16,37 @@ weva follows an **Open Core** architecture. This repository contains the transpa
 - [`routes/`](routes/README.md) — Express routers mapping REST endpoints to controllers.
 - `server.js` — Express application entry point, middleware setup (`cors`, `express.json`), and route mounting (`/api/users`, `/api/teams`).
 
+**Frontend Repository (Planned — Stage 2):** The web client will be developed in a separate repository (`weva-client` under `weva-team`) built with React, Vite, and Tailwind CSS, connecting directly to this API.
+
 **Protected Internal Services:** Proprietary reputation scoring algorithms, 14-day escrow vesting workers, anti-gaming heuristics, and GitHub webhook verification/processing are maintained in separate internal services to protect platform integrity.
 
 ## API Overview
 
-The server mounts the following REST route groups:
+The server currently mounts the following REST route groups:
 
 - `/api/users` — Retrieve developer profiles and update whitelisted profile fields by GitHub handle.
-- `/api/teams` — Browse recruiting teams, create new teams, join teams, and update team settings.
+- `/api/teams` — Browse recruiting teams, fetch single-team details, create new teams, join teams, and update team settings.
 
-See [`routes/README.md`](routes/README.md) for the full endpoint list.
+See [`routes/README.md`](routes/README.md) for the full endpoint reference.
 
-## Development Roadmap and Progress
+## Development Roadmap (Backend + Client)
 
-- [x] **Phase 1: Core Data Models** — `User`, `Team`, and `ScoreEvent` Mongoose schemas with compound indexes.
-- [x] **Phase 2: Server and Database Bootstrap** — Express server initialization (`server.js`) and fail-fast MongoDB connection (`config/db.js`).
-- [ ] **Phase 3: Core API Layer (In Progress)** — User profile read/update and Team create/list/join/settings endpoints are implemented; user onboarding, single-team lookup, and leave/archive team flows are remaining.
-- [ ] **Phase 4: Authentication and Authorization** — OAuth (GitHub/Google) and middleware to verify the acting user on protected routes.
-- [ ] **Phase 5: Matchmaking and Discovery** — Enhanced filtering, pagination, and developer-to-team matching endpoints.
-- [ ] **Phase 6: GitHub Webhooks and Reputation Integration** — Syncing GitHub activity with the `ScoreEvent` escrow ledger.
+Weva is developed in sequential vertical slices combining backend and client progress so each milestone produces a testable, end-to-end flow.
+
+### Completed Foundations
+- [x] **Core Data Models** — `User`, `Team`, and `ScoreEvent` Mongoose schemas with compound indexes.
+- [x] **Server & Database Bootstrap** — Express 5 server (`server.js`) and fail-fast MongoDB connection (`config/db.js`).
+- [x] **Core Team & User Endpoints** — `GET/PUT /api/users/:githubHandle`, `GET/POST /api/teams`, `GET /api/teams/:teamId`, `POST /api/teams/:teamId/join`, and `PATCH /api/teams/:teamId/settings`.
+
+### Active Sequential Roadmap (Stages 1–6)
+- [ ] **Stage 1: Minimal Server Readiness (Backend)** — Standalone `seed` script for demo users and teams, `GET /api/users` with strict field projection (hiding `email` and internal fields across user read endpoints), `GET /` health-check endpoint, and `npm run dev` script. Any dev-only utilities must be guarded by `NODE_ENV !== 'production'`.
+- [ ] **Stage 2: Client Bootstrap & Discovery Lobby (`weva-client`)** — Initialize `weva-client` (React + Vite + Tailwind) with a Dev User Switcher, live Discovery Lobby (`GET /api/teams` with `status`/`tech` filters), and Team Detail page (`GET /api/teams/:teamId`).
+- [ ] **Stage 3: Core Active Team Flows (`weva-client`)** — Create Team form (`POST /api/teams`), Join Team flow (`POST /api/teams/:teamId/join` with `409` duplicate-role handling), and Admin Team Settings (`PATCH /api/teams/:teamId/settings`).
+- [ ] **Stage 4: Complete Team Lifecycle & Profile (Backend -> Client)** — Add `POST /api/teams/:teamId/leave` and `ObjectId` validation hardening in `updateTeamSettings`; wire Leave Team and Developer Profile view/edit (`GET/PUT /api/users/:githubHandle`) in `weva-client`. *(MVP Validation Milestone)*
+- [ ] **Stage 5: Authentication & Onboarding (Backend -> Client)** — Real GitHub OAuth and auth middleware (`req.user`), replacing body-supplied IDs (`userId`/`creatorId`), plus user onboarding (`onboarding_pending` -> `available`).
+- [ ] **Stage 6: GitHub Automation, Reputation & V2 Features** — GitHub Apps automation, webhooks, `ScoreEvent` escrow ledger endpoints, and post-MVP product features.
+
+> **Scope Freeze:** Real OAuth, GitHub Apps automation, webhooks/`ScoreEvent` endpoints, and experimental product flags remain out of scope for Stages 1–3 and will only be introduced starting in Stages 5–6 after validating the Stage 4 MVP milestone.
 
 ## Local Development Setup
 
@@ -58,9 +72,10 @@ See [`routes/README.md`](routes/README.md) for the full endpoint list.
 
 3. **Configure environment variables:**
 
-   Copy `.env.example` to `.env` in the repository root and set your values:
+   Create a `.env` file in the repository root (based on `.env.example`) and set your values:
 
    ```env
+   NODE_ENV=development
    PORT=5000
    MONGO_URI=mongodb://127.0.0.1:27017/weva
    ```

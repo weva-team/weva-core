@@ -2,11 +2,11 @@
 
 **Current Version:** `v0.2.0-alpha (MVP)`
 
-This directory defines the Mongoose schemas that serve as the data contract for the weva backend.
+This directory defines the Mongoose schemas that serve as the data contract for the Weva backend.
 
 ## Role in Open Core Architecture
 
-In the weva **Open Core** model, `models/` is completely public and documented so contributors and integrators can inspect the exact data structures, validation rules, and compound indexes used by the platform.
+In the Weva **Open Core** model, `models/` is completely public and documented so contributors and integrators can inspect the exact data structures, validation rules, and compound indexes used by the platform.
 
 - **Public layer (`models/`):** Schema definitions, field constraints, enum values, relationships, and query indexes.
 - **Protected layer (internal services):** Algorithms that compute `reputationScore`, update 4-axis ratings, evaluate team health/synergy, and process 14-day `ScoreEvent` escrow vesting live in separate internal services.
@@ -22,5 +22,5 @@ In the weva **Open Core** model, `models/` is completely public and documented s
 - [x] `User` schema: identity, matchmaking fields, 4-axis ratings, certification metadata, and discovery index.
 - [x] `Team` schema: project metadata, `allowDuplicateRoles` policy, lifecycle stages, GitHub config, 5-member cap, and discovery index.
 - [x] `ScoreEvent` schema: reputation ledger with 14-day vesting escrow and worker index.
-- [ ] Schema refinements as authentication and onboarding endpoints are added (In Progress).
-- [ ] `Showcase` schema: public portfolio records for graduated teams and verified contribution breakdowns (Planned).
+- [ ] **Stage 5:** Schema refinements as GitHub OAuth authentication and onboarding endpoints are added.
+- [ ] **Stage 6 / V2:** Activate `ScoreEvent` API integration and introduce a `Showcase` schema for graduated teams and verified contribution breakdowns (deferred until after the Stage 4 MVP milestone).
