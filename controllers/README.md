@@ -6,7 +6,7 @@ This directory contains the Express request handlers that validate input, enforc
 
 ## Role in Open Core Architecture
 
-In the weva **Open Core** model, `controllers/` is part of the public API layer. It handles transparent CRUD operations and domain-level validation rules that govern how users and teams interact through the REST API.
+In the Weva **Open Core** model, `controllers/` is part of the public API layer. It handles transparent CRUD operations and domain-level validation rules that govern how users and teams interact through the REST API.
 
 - **Public layer (`controllers/`):** Input validation, whitelisted field updates, team capacity and role-policy enforcement, and state synchronization between `User` and `Team` documents.
 - **Protected layer (internal services):** Reputation score calculations, escrow vesting jobs, anti-gaming checks, and GitHub webhook event processing are handled outside this directory in private services.
@@ -18,6 +18,7 @@ In the weva **Open Core** model, `controllers/` is part of the public API layer.
   - `updateUserProfile` — Applies a strict allowlist (`fullName`, `avatarUrl`, `primaryRole`, `skillLevel`, `techStack`, `weeklyHours`, `workStyle`) with Mongoose validators enabled, protecting system-managed fields such as `reputationScore`, `metrics`, and `certification`.
 - `teamController.js` — Manages team lifecycle and membership operations:
   - `getAllTeams` — Lists teams for the Discovery Lobby (defaults to `status=recruiting`), supports optional `tech` filtering, populates basic member profiles, and sorts newest first.
+  - `getTeamById` — Fetches a single team by `teamId`, validates `ObjectId`, populates member summaries (including `skillLevel`), and excludes `__v` and `githubConfig.installationId`.
   - `createTeam` — Creates a team with the creator assigned as admin, validates initial members, and updates all participating users to `status: 'in_team'` with `currentTeam`.
   - `joinTeam` — Validates team recruitment status, user eligibility, and role constraints before appending a new member and syncing the user's `currentTeam`.
   - `updateTeamSettings` — Allows team admins to update `allowDuplicateRoles`, `description`, and `status`.
@@ -31,8 +32,9 @@ In the weva **Open Core** model, `controllers/` is part of the public API layer.
 ## Development Roadmap and Progress
 
 - [x] User profile retrieval and whitelisted update handlers (`userController.js`).
-- [x] Team discovery, creation, join, and admin settings handlers (`teamController.js`).
+- [x] Team discovery, single-team lookup, creation, join, and admin settings handlers (`teamController.js`).
 - [x] Shared team membership and duplicate-role validation (`validateTeamMembers`).
-- [ ] Additional lifecycle handlers: user onboarding, single-team lookup, and leave/archive team (In Progress).
-- [ ] Authentication context integration: derive acting user from verified auth middleware instead of request body IDs (`creatorId`, `userId`) (Planned).
-- [ ] Read-only `ScoreEvent` history handlers for user and team activity feeds (Planned).
+- [ ] **Stage 1:** Add `getAllUsers` and enforce strict public field projection (excluding `email` and internal fields) on user read handlers.
+- [ ] **Stage 4:** Add `leaveTeam` handler and `ObjectId` validation hardening in `updateTeamSettings`.
+- [ ] **Stage 5:** Derive acting user from verified auth middleware (`req.user`) instead of request body IDs (`creatorId`, `userId`), and add user onboarding.
+- [ ] **Stage 6:** Read-only `ScoreEvent` history handlers for user and team activity feeds.
