@@ -27,6 +27,22 @@ const getUserProfile = async (req, res) => {
     }
 };
 
+// @desc    Get all users for Dev User Switcher
+// @route   GET /api/users
+const getAllUsers = async (req, res) => {
+    try {
+        const users = await User.find({})
+            .select(PUBLIC_USER_PROJECTION)
+            .sort({ createdAt: -1 })
+            .lean()
+
+        return res.status(200).json(users);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ message: 'Internal Server Error' });
+    }
+};
+
 const updateUserProfile = async (req, res) => {
     try {
         const normalizedHandle = (req.params.githubHandle || '').trim().toLowerCase();
@@ -73,5 +89,6 @@ const updateUserProfile = async (req, res) => {
 
 module.exports = {
     getUserProfile,
+    getAllUsers,
     updateUserProfile
 };
