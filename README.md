@@ -14,7 +14,8 @@ Weva follows an **Open Core** architecture. This repository contains the transpa
 - [`models/`](models/README.md) — Mongoose schemas (`User`, `Team`, `ScoreEvent`) defining the platform data contract.
 - [`controllers/`](controllers/README.md) — Request validation, Open Core domain rules, and database operations.
 - [`routes/`](routes/README.md) — Express routers mapping REST endpoints to controllers.
-- `server.js` — Express application entry point, middleware setup (`cors`, `express.json`), and route mounting (`/api/users`, `/api/teams`).
+- `scripts/seed.js` — Production-guarded demo data seeder (4 demo users and 2 recruiting teams).
+- `server.js` — Express application entry point, middleware setup (`cors`, `express.json`), health-check (`GET /`), and route mounting (`/api/users`, `/api/teams`).
 
 **Frontend Repository (Planned — Stage 2):** The web client will be developed in a separate repository (`weva-client` under `weva-team`) built with React, Vite, and Tailwind CSS, connecting directly to this API.
 
@@ -24,7 +25,7 @@ Weva follows an **Open Core** architecture. This repository contains the transpa
 
 The server currently mounts the following REST route groups:
 
-- `/api/users` — Retrieve developer profiles and update whitelisted profile fields by GitHub handle.
+- `/api/users` — List users for the Dev User Switcher, retrieve developer profiles, and update whitelisted profile fields by GitHub handle (strict public projection, hiding `email` and internal fields).
 - `/api/teams` — Browse recruiting teams, fetch single-team details, create new teams, join teams, and update team settings.
 
 See [`routes/README.md`](routes/README.md) for the full endpoint reference.
@@ -39,7 +40,7 @@ Weva is developed in sequential vertical slices combining backend and client pro
 - [x] **Core Team & User Endpoints** — `GET/PUT /api/users/:githubHandle`, `GET/POST /api/teams`, `GET /api/teams/:teamId`, `POST /api/teams/:teamId/join`, and `PATCH /api/teams/:teamId/settings`.
 
 ### Active Sequential Roadmap (Stages 1–6)
-- [ ] **Stage 1: Minimal Server Readiness (Backend)** — Standalone `seed` script for demo users and teams, `GET /api/users` with strict field projection (hiding `email` and internal fields across user read endpoints), `GET /` health-check endpoint, and `npm run dev` script. Any dev-only utilities must be guarded by `NODE_ENV !== 'production'`.
+- [x] **Stage 1: Minimal Server Readiness (Backend)** — Standalone `seed` script for demo users and teams, `GET /api/users` with strict field projection (hiding `email` and internal fields across user read endpoints), `GET /` health-check endpoint, and `npm run dev` script. Any dev-only utilities must be guarded by `NODE_ENV !== 'production'`.
 - [ ] **Stage 2: Client Bootstrap & Discovery Lobby (`weva-client`)** — Initialize `weva-client` (React + Vite + Tailwind) with a Dev User Switcher, live Discovery Lobby (`GET /api/teams` with `status`/`tech` filters), and Team Detail page (`GET /api/teams/:teamId`).
 - [ ] **Stage 3: Core Active Team Flows (`weva-client`)** — Create Team form (`POST /api/teams`), Join Team flow (`POST /api/teams/:teamId/join` with `409` duplicate-role handling), and Admin Team Settings (`PATCH /api/teams/:teamId/settings`).
 - [ ] **Stage 4: Complete Team Lifecycle & Profile (Backend -> Client)** — Add `POST /api/teams/:teamId/leave` and `ObjectId` validation hardening in `updateTeamSettings`; wire Leave Team and Developer Profile view/edit (`GET/PUT /api/users/:githubHandle`) in `weva-client`. *(MVP Validation Milestone)*
@@ -82,19 +83,27 @@ Weva is developed in sequential vertical slices combining backend and client pro
 
    Never commit `.env` to version control.
 
-4. **Start the server:**
+4. **Seed demo data (development only):**
+
+   ```bash
+   npm run seed
+   ```
+
+   *(Guarded against running when `NODE_ENV=production`.)*
+
+5. **Start the server:**
+
+   ```bash
+   npm run dev
+   ```
+
+   Or without auto-restart:
 
    ```bash
    node server.js
    ```
 
-   For automatic restarts during development:
-
-   ```bash
-   npx nodemon server.js
-   ```
-
-   When started successfully, the console logs `MongoDB Connected` and `Server is running on port 5000`.
+   When started successfully, the console logs `MongoDB Connected` and `Server is running on port 5000`. Verify via `GET http://localhost:5000/`.
 
 ---
 

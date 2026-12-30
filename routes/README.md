@@ -18,11 +18,18 @@ In the Weva **Open Core** model, `routes/` represents the public HTTP contract m
 
 ## Endpoint Reference
 
+### Health Check (`/`)
+
+| Method | Path | Handler | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | inline (`server.js`) | Service health-check returning status, service name, and active `NODE_ENV`. |
+
 ### Users (`/api/users`)
 
 | Method | Path | Handler | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/users/:githubHandle` | `getUserProfile` | Fetch a developer profile by GitHub handle. |
+| `GET` | `/api/users` | `getAllUsers` | List users with strict public projection (for the Dev User Switcher). |
+| `GET` | `/api/users/:githubHandle` | `getUserProfile` | Fetch a developer profile by GitHub handle (strict public projection). |
 | `PUT` | `/api/users/:githubHandle` | `updateUserProfile` | Update whitelisted profile fields for a developer. |
 
 ### Teams (`/api/teams`)
@@ -39,6 +46,6 @@ In the Weva **Open Core** model, `routes/` represents the public HTTP contract m
 
 - [x] User profile routes (`/api/users/:githubHandle`).
 - [x] Team discovery, single-team lookup, creation, join, and settings routes (`/api/teams`).
-- [ ] **Stage 1:** Add `GET /api/users` (for Dev User Switcher with strict field projection) and enable `GET /` health-check in `server.js`.
+- [x] **Stage 1:** Add `GET /api/users` (for Dev User Switcher with strict field projection) and enable `GET /` health-check in `server.js`.
 - [ ] **Stage 4:** Add `POST /api/teams/:teamId/leave` to complete the core team lifecycle.
 - [ ] **Stage 5:** Attach route-level authentication and authorization middleware on mutating endpoints, plus onboarding routes.

@@ -13,9 +13,10 @@ In the Weva **Open Core** model, `controllers/` is part of the public API layer.
 
 ## Modules in This Directory
 
-- `userController.js` — Manages developer profile operations keyed by case-insensitive `githubHandle`:
-  - `getUserProfile` — Fetches a user document (excluding `__v`) and returns `404` if not found.
-  - `updateUserProfile` — Applies a strict allowlist (`fullName`, `avatarUrl`, `primaryRole`, `skillLevel`, `techStack`, `weeklyHours`, `workStyle`) with Mongoose validators enabled, protecting system-managed fields such as `reputationScore`, `metrics`, and `certification`.
+- `userController.js` — Manages developer profile operations keyed by case-insensitive `githubHandle`, using a shared `PUBLIC_USER_PROJECTION` allowlist (hiding `email`, `authProvider`, `planTier`, and `__v`):
+  - `getAllUsers` — Lists users sorted newest first with `PUBLIC_USER_PROJECTION` and `.lean()` for the Dev User Switcher.
+  - `getUserProfile` — Normalizes `githubHandle`, fetches a user document with `PUBLIC_USER_PROJECTION` and `.lean()`, and returns `400`/`404` as needed.
+  - `updateUserProfile` — Applies a strict allowlist (`fullName`, `avatarUrl`, `primaryRole`, `skillLevel`, `techStack`, `weeklyHours`, `workStyle`) with `$set`, empty-update guard (`400`), Mongoose validators enabled, and `PUBLIC_USER_PROJECTION`, protecting system-managed fields such as `reputationScore`, `metrics`, and `certification`.
 - `teamController.js` — Manages team lifecycle and membership operations:
   - `getAllTeams` — Lists teams for the Discovery Lobby (defaults to `status=recruiting`), supports optional `tech` filtering, populates basic member profiles, and sorts newest first.
   - `getTeamById` — Fetches a single team by `teamId`, validates `ObjectId`, populates member summaries (including `skillLevel`), and excludes `__v` and `githubConfig.installationId`.
@@ -34,7 +35,7 @@ In the Weva **Open Core** model, `controllers/` is part of the public API layer.
 - [x] User profile retrieval and whitelisted update handlers (`userController.js`).
 - [x] Team discovery, single-team lookup, creation, join, and admin settings handlers (`teamController.js`).
 - [x] Shared team membership and duplicate-role validation (`validateTeamMembers`).
-- [ ] **Stage 1:** Add `getAllUsers` and enforce strict public field projection (excluding `email` and internal fields) on user read handlers.
+- [x] **Stage 1:** Add `getAllUsers` and enforce strict public field projection (excluding `email` and internal fields) on user read handlers.
 - [ ] **Stage 4:** Add `leaveTeam` handler and `ObjectId` validation hardening in `updateTeamSettings`.
 - [ ] **Stage 5:** Derive acting user from verified auth middleware (`req.user`) instead of request body IDs (`creatorId`, `userId`), and add user onboarding.
 - [ ] **Stage 6:** Read-only `ScoreEvent` history handlers for user and team activity feeds.
